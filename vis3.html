@@ -1,0 +1,243 @@
+<!--
+In visualization 3, we have a bar chart that compares 
+the amounts of three unhealthy nutrients (salt, saturated fat, sugar) 
+across AKTION meals. 
+
+Each bar is colored based on the specific nutrient it 
+represents, and a legend maps meal titles to their 
+corresponding colors. The x-axis represents the type of 
+unhealthy nutrient, while the y-axis shows the amount in grams.
+
+Something to note is that the color encoding is based on the 
+type of nutrient (salt, saturated fat, sugar), 
+while the legend maps meal titles
+
+Each meal is assigned a color based on its nutrient type
+Each meal has only ONE nutrient (the lowest one), so the 
+color tells both the meal AND its lowest nutrient type.
+
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualization 3 - Bar Chart</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+
+        svg {
+            width: 100vw;
+            height: 100vh;
+            background-color: #ffffff;
+        }
+
+        .axis {
+            font-size: 12px;
+        }
+
+        .axis-label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .bar {
+            opacity: 0.8;
+        }
+
+        .bar:hover {
+            opacity: 1;
+        }
+
+        .legend {
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            border: 1px solid #333;
+        }
+
+        .tick line {
+            stroke: #d3d3d3;
+        }
+
+        .tick text {
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <svg id="chart"></svg>
+
+    <script src="d3.v7.min.js"></script>
+    <script>
+        const svg = d3.select('#chart');
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const margin = { top: 150, right: 20, bottom: 80, left: 72 };
+        const innerWidth = width - margin.left - margin.right;
+        const innerHeight = height - margin.top - margin.bottom;
+
+        let data = [];
+        let titleColorMap = {};
+
+        const nutrientColorMap = {
+            'salt': '#064789',
+            'sfat': '#427aa1',
+            'sugar': '#ebf2fa'
+        };
+
+        async function prepareData() {
+            const rawData = await d3.csv('./datasets/vis3.csv');
+            data = rawData.map(d => ({
+                title: d.title,
+                nutrient: d.type_of_nutrient_lowest_in,
+                value: +d.value
+            }));
+            
+            // Build mapping from title to color
+            data.forEach(d => {
+                titleColorMap[d.title] = nutrientColorMap[d.nutrient];
+            });
+        }
+
+        function renderChart() {
+            // Set up scales
+            const nutrients = [...new Set(data.map(d => d.nutrient))];
+            const xScale = d3.scaleBand()
+                .domain(nutrients)
+                .range([0, innerWidth])
+                .padding(0.3);
+
+            const yMax = d3.max(data, d => d.value);
+            const yDomain = Math.ceil(yMax * 1.1 * 20) / 20;
+            const yScale = d3.scaleLinear()
+                .domain([0, yDomain])
+                .range([innerHeight, 0]);
+
+            // Create main group
+            const g = svg.append('g')
+                .attr('transform', `translate(${margin.left},${margin.top})`);
+
+            // X-axis at bottom
+            const xAxis = d3.axisBottom(xScale);
+            g.append('g')
+                .attr('class', 'axis')
+                .attr('transform', `translate(0,${innerHeight})`)
+                .call(xAxis);
+
+            // Y-axis on left
+            const yAxis = d3.axisLeft(yScale)
+                .tickValues(d3.range(0, yDomain + 0.05, 0.05));
+            g.append('g')
+                .attr('class', 'axis')
+                .call(yAxis);
+
+            // Bars
+            g.selectAll('.bar')
+                .data(data)
+                .join('rect')
+                .attr('class', 'bar')
+                .attr('x', d => xScale(d.nutrient))
+                .attr('y', d => yScale(d.value))
+                .attr('width', xScale.bandwidth())
+                .attr('height', d => innerHeight - yScale(d.value))
+                .attr('fill', d => nutrientColorMap[d.nutrient]);
+
+            // Legend
+            const legendX = margin.left + innerWidth / 2 - 100;
+            const legendY = 50;
+            const legendPadding = 20;
+            const legendBoxHeight = 115;
+            const legendBoxWidth = 200;
+            
+            // Legend border box
+            svg.append('rect')
+                .attr('x', legendX - legendPadding)
+                .attr('y', legendY - 25)
+                .attr('width', legendBoxWidth)
+                .attr('height', legendBoxHeight)
+                .attr('fill', 'none')
+                .attr('stroke', '#333')
+                .attr('stroke-width', 2);
+            
+            svg.append('text')
+                .attr('x', legendX)
+                .attr('y', legendY - 10)
+                .style('font-weight', 'bold')
+                .style('font-size', '14px')
+                .text('Legend');
+
+            // Get unique titles from data
+            const uniqueTitles = [...new Set(data.map(d => d.title))];
+            
+            uniqueTitles.forEach((title, index) => {
+                const color = titleColorMap[title];
+                const itemY = legendY + index * 35;
+                
+                // Truncate title for display
+                const displayTitle = title.length > 18 ? title.substring(0, 15) + '...' : title;
+
+                svg.append('rect')
+                    .attr('x', legendX)
+                    .attr('y', itemY)
+                    .attr('width', 20)
+                    .attr('height', 20)
+                    .attr('fill', color)
+                    .attr('stroke', '#333')
+                    .attr('stroke-width', 1);
+
+                svg.append('text')
+                    .attr('x', legendX + 30)
+                    .attr('y', itemY + 15)
+                    .style('font-size', '11px')
+                    .text(displayTitle);
+            });
+
+            // Y-axis label
+            svg.append('text')
+                .attr('class', 'axis-label')
+                .attr('transform', 'rotate(-90)')
+                .attr('y', 0)
+                .attr('x', 0 - innerHeight / 2 - margin.top)
+                .attr('dy', '1em')
+                .style('text-anchor', 'middle')
+                .text('Amount in Grams');
+
+            // X-axis label
+            svg.append('text')
+                .attr('class', 'axis-label')
+                .attr('x', margin.left + innerWidth / 2)
+                .attr('y', height - 30)
+                .style('text-anchor', 'middle')
+                .text('Unhealthy Components');
+        }
+
+        async function init() {
+            await prepareData();
+            renderChart();
+        }
+
+        init();
+    </script>
+</body>
+</html>

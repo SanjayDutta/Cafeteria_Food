@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="public/favicon.png" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Assignment 01</title>
+		<!-- global style -->
+		<link rel="stylesheet" href="style.css">
+		<!-- d3: version given with the assignment -->
+		<script src="./d3.v7.min.js"></script>
+	</head>
+	<body>
+		<div>
+			<nav>
+				<img src="public/favicon.png" alt="logo" id="logo" />
+				<span id="assignment_id"></span>
+				<span class="divider"></span>
+				<span id="name"></span>
+			</nav>
+			<!--<main>  
+        <div id="container">
+        <svg>
+          <g class="chart">
+          </g>
+        </svg>
+      </main>-->
+      <div class="intro-area">
+        <h2 style="padding-left:20px; float:left;width:40%;font-family:Arial, sans-serif;">Are Special Promotion meals (Category: AKTION) good for your health?</h2>
+        <p style="float: right;width:55%; font-style: italic;" >The Mensa often runs ‘Special Promotion’ meals, or in other terms, meals categorized as AKTION. These are often cheap and seem to have a good cost-to-benefit ratio (i.e. you get more compared to the price you pay). But are these meals good for you? What are the health impacts of consuming these meals? Are they truly value for money?</p>
+      </div>
+      <div class="work-area">
+        <table class="split-table">
+          <tbody>
+            <tr class="split-row">
+              <td class="split-cell left-pane">
+                <iframe src="./vis1.html" width="100%" style="border-radius: 20px;"></iframe>
+              </td>           
+              <td class="split-cell right-pane" rowspan="2">
+                <h2>Are <i><b>'AKTION'</b></i> meals truly the lowest cost meals at the MENSA?</h2>
+                <p>
+                  To answer this question, we shall do quick analysis of the dataset we are provided with.
+                  <ul>
+                    <li>First, we will filter the dataset to only include meals categorized as <i><b><i><b>'AKTION'</b></i></b></i> AND <i><b>price_per_100_g</b></i> is False</li>
+                    <li>Then, we will calculate the average price of these <i><b><i><b>'AKTION'</b></i></b></i> meals across the entire dataset</li>
+                    <li>Next, on each day when a particular AKTION meal was available, we will find the average price of the lowest cost <i><b><i><b>'Hauptgericht'</b></i></b></i> (or Main course) meals</li>
+                    <li>Finally, we will visualize this comparison using a candlestick chart to clearly show whether <i><b>'AKTION'</b></i> meals are indeed the lowest cost meals at the MENSA.</li>
+                  </ul>
+                  <br>
+                  <b>Example:</b>
+                  <br>
+                  One of the <i><b>'AKTION'</b></i> meals in the dataset is 'Pizza Salami'. <br>
+                  We will find all the days when 'Pizza Salami' was available and calculate its average price, which is around € 7.9 (student price)
+                  On days when 'Pizza Salami' was available, the cheapest <i><b>'Hauptgericht'</b></i> meals were -
+                  <ul>
+                    <li>Allgäuer Käsespätzle</li>
+                    <li>Allgäuer Käsespätzle mit Zwiebelschmelze</li>
+                    <li>Bami Noodles</li>
+                    <li>Begrenztes Angebot im OG: Linsen und Spätzle mit Saiten</li>
+                    <li>and many more</li>
+                  </ul>
+                  all their average price is around € 4 (student price) which is much lower than the average price of 'Pizza Salami'. <br>
+                </p>
+                <p><b>Datasource:</b> <i>./datasets/vis1.csv</i></p>
+                </td>
+            </tr>     
+          </tbody>
+        </table>
+        <table class="split-table">
+          <tbody>
+            <tr class="split-row">
+              <td class="split-cell left-pane"  >
+                <iframe src="./vis2.html" width="100%" style="border-radius: 20px;"></iframe>
+              </td>
+              <td class="split-cell right-pane">
+                <h2>Are <i><b>'AKTION'</b></i> meals <u>healthy</u>?</h2>
+                <p>
+                  In short no. <br>
+                  There are 3 components, which if consumed in excess, can be harmful to our health - <i><b>salt</b></i>, <i><b>sugar</b></i> and <i><b>saturated fat (sfat)</b></i>. <br>
+                  <br>
+                  All the <i><b>'AKTION'</b></i> meals in the dataset have a very high content of at least one of these 3 components. <br>
+                  <br>
+                  In the graph on the left, we can see the content of these 3 components in all the <i><b>'AKTION'</b></i> meals. The red shaded area represents the meals that have a high content of these components, while the green shaded area represents the meals that have a low content of these components. <br>
+                  <br>
+                  Based on the provided dataset, we fetched the quanity of unhealthy components per 100g of the meal. We then calculated the average quantity of these components across all <i><b>'AKTION'</b></i> meals and visualized it using a scatter plot. Each point in the plot represents an <i><b>'AKTION'</b></i> meal, and its position indicates the levels of salt, sugar, and saturated fat it contains. <br> 
+                  Classification is based on the below thresholds - <br>
+                  <ul>
+                    <li>Salt: 1.5g per 100g</li>
+                    <li>Sugar: 22g per 100g</li>
+                    <li>Saturated Fat: 5g per 100g</li>
+                  </ul>
+                </p>
+                <p><b>Datasource:</b> <i>./datasets/vis2.csv</i></p>
+              </td>
+            </tr>
+          </tbody>
+          <table class="split-table">
+          <tbody>
+            <tr class="split-row">
+              <td class="split-cell left-pane"  >
+                <iframe src="./vis3.html" width="100%" style="border-radius: 20px;"></iframe>
+              </td>
+              <td class="split-cell right-pane">
+                <h2> Conclusion</h2>
+                <p>
+                  <i><b>'AKTION'</b></i> meals are not the lowest cost meals at the MENSA, and they are also not healthy. <br>
+                  <br>
+                  The average price of <i><b>'AKTION'</b></i> meals is much higher than the average price of the cheapest <i><b>'Hauptgericht'</b></i> meals. <br>
+                  <br>
+                  All <i><b>'AKTION'</b></i> meals have a high content of at least one of the unhealthy components - salt, sugar or saturated fat. <br>
+                </p>
+                <p>In fact , there are many <i><b>'Hauptgericht'</b></i> meals that are more affordable and healthier than the <i><b>'AKTION'</b></i> meals.</p>
+                <p>Some of the <i><b>'Hauptgericht'</b></i> meals which are lowest in sugar, saturated fat and salt are given on the left-side graph </p>
+                <p><b>Datasource:</b> <i>./datasets/vis3.csv</i></p>
+              
+              </td>
+              
+            </tr>
+          </tbody>
+        </table>
+      </div>
+		</div>
+	</body>
+</html>
+
+<script>
+
+	const assignment_id = "01"
+	const student_name = "Sanjay Dutta" // type your name here
+
+	function loadData() {
+		(async function() {
+			try {
+        let myData = [{id: 1, radius: 20, x: 40, y: 40},
+                      {id: 2, radius: 30, x: 10, y: 40},
+                      {id: 3, radius: 50, x: 20, y: 40},
+                      {id: 4, radius: 70, x: 60, y: 40},
+                      {id: 5, radius: 10, x: 30, y: 40}];
+
+        const scale = d3.scaleLinear()
+                        .domain(d3.extent(myData, (d => d.x))) //Domain based on data, (x-value)
+                        .range([0, 300]) // Range of screen space values
+
+        console.log(d3.extent(myData, (d => d.x)))
+
+        d3.select('.chart')
+          .selectAll('circle')
+          .data(myData)
+          .join('circle')
+          .attr('cx', 200)
+          .attr('cy', 40)
+          .attr('r', 40)
+          .style('fill', 'orange');
+
+        d3.selectAll('circle')
+        .attr('cx', d => scale(d.x)) //scale based on x-value
+
+        const axis = d3.axisBottom()
+                      .scale(scale)
+                      
+        //apply axisBottom/Top
+        d3.select('.chart')
+          .append('g')
+          .attr('transform', 'translate(0,100)') 
+          .call(axis)
+
+        myData.push({id: 6, radius: 10, x: 30, y: 20})
+
+        const updateSelection = d3.select('.chart').selectAll('circle').data(myData, d => d.id)
+        updateSelection.transition()
+                       .duration(1000)
+                       .attr('r', d => d.radius)
+        updateSelection.enter()
+                       .append('circle')
+                       .attr('r', d => d.radius)
+                       .attr('cx', d => scale(d.x))
+                       .attr('cy', d => d.y)
+        updateSelection.exit().remove()
+			} catch(error) {
+				console.log(error)
+			}
+		})();		
+	}
+
+	// nav bar: fill assignment number and student name 
+	document.getElementById("assignment_id").innerHTML = "<b>PCIV</b> Assignment: "+assignment_id
+	document.getElementById("name").innerText = student_name
+	
+	// load data and plot map
+	loadData()		
+	
+  </script>

@@ -1,0 +1,361 @@
+<!--
+For visualization 1, we chose to create a custom "I-chart" (a variation of a bar chart)
+to compare the price of the special meal with the average price of the 
+cheapest main course for each meal option. 
+
+The vertical line (stem) connects the two prices, 
+while the horizontal caps indicate their exact values. 
+
+This design allows for an immediate visual comparison of the two prices and highlights
+any differences effectively. 
+
+The legend clarifies the meaning of each element in the chart, 
+ensuring that viewers can easily interpret the data.
+-->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>vis1</title>
+
+    <script src="./d3.v7.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+      }
+
+      svg {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        background: #ffffff;
+      }
+
+      .i-mark line {
+        stroke-width: 1.6;
+        shape-rendering: crispEdges;
+      }
+
+      .i-mark .cap-top {
+        stroke: #a50104;
+      }
+
+      .i-mark .cap-bottom {
+        stroke: #005913;
+      }
+
+      .i-mark .stem {
+        stroke: #fcba04;
+      }
+
+      .axis path,
+      .axis line {
+        stroke: #6f6f6f;
+      }
+
+      .axis text {
+        fill: #333333;
+        font-size: 10px;
+      }
+
+      .axis-title {
+        fill: #222222;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .legend-text {
+        fill: #222222;
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <svg id="vis1-chart">
+    </svg>
+    
+    <script>
+      function prepareData(rows) {
+        return rows.map((d) => {
+          return {
+            title: d.title,
+            price_student: +d.price_student,
+            average_price_cheapest_item: +d.average_price_cheapest_item,
+            cheaper_items_list: d.cheaper_items_list,
+            most_expensive_cheapest_item_price: +d["Most expensive cheapest item price"],
+            lowest_price_of_AKTION: +d["lowest price of AKTION"],
+            price_student_minus_avg_cheapest: +d.price_student_minus_avg_cheapest,
+          };
+        });
+      }
+
+      function renderChart(data) {
+        const filtered = data.filter(
+          (d) =>
+            d.title &&
+            Number.isFinite(d.price_student) &&
+            Number.isFinite(d.average_price_cheapest_item)
+        );
+
+        const svg = d3.select("#vis1-chart");
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        svg.attr("viewBox", `0 0 ${width} ${height}`);
+        svg.selectAll("*").remove();
+
+        const margin = { top: 78, right: 20, bottom: 80, left: 72 };
+        const innerWidth = width - margin.left - margin.right - 40;
+        const innerHeight = height - margin.top - margin.bottom;
+
+        const legend = svg
+          .append("g")
+          .attr("transform", `translate(${width / 2 - 140},10)`);
+
+        // Legend border box
+        legend
+          .append("rect")
+          .attr("x", -12)
+          .attr("y", 0)
+          .attr("width", 280)
+          .attr("height", 85)
+          .attr("fill", "none")
+          .attr("stroke", "#333")
+          .attr("stroke-width", 2);
+
+        // Legend title
+        legend
+          .append("text")
+          .attr("class", "legend-text")
+          .attr("x", 5)
+          .attr("y", 18)
+          .style("font-weight", "bold")
+          .style("font-size", "12px")
+          .text("Legend");
+
+        const legendItems = [
+          { label: "Price of Aktion-meal", cls: "cap-top" },
+          { label: "Price of Cheapest Maincourse", cls: "cap-bottom" },
+          { label: "Difference in Price", cls: "stem" },
+        ];
+
+        const legendRow = legend
+          .selectAll(".legend-row")
+          .data(legendItems)
+          .join("g")
+          .attr("class", "legend-row")
+          .attr("transform", (d, i) => `translate(0,${35 + i * 20})`);
+
+        legendRow
+          .append("line")
+          .attr("class", (d) => d.cls)
+          .attr("x1", 0)
+          .attr("x2", 22)
+          .attr("y1", 0)
+          .attr("y2", 0)
+          .attr("stroke", (d) => {
+            if (d.cls === "cap-top") return "#a50104";
+            if (d.cls === "cap-bottom") return "#005913";
+            return "#fcba04";
+          })
+          .attr("stroke-width", 2);
+
+        legendRow
+          .append("text")
+          .attr("class", "legend-text")
+          .attr("x", 30)
+          .attr("y", 4)
+          .text((d) => d.label);
+
+
+        /*
+        For the construction of the chart, we first
+        define the scales for the x and y axes based on the data.
+
+        X-axis (Band Scale) - Categorical, one band per meal title
+        Domain: Array of meal titles from filtered data
+        Range: [0, innerWidth] with 0.4 padding
+        Custom text wrapping for long meal names (max 2 lines with ellipsis)
+
+        Y-axis (Linear Scale) - Numeric price values
+        Domain: [0, ceiling of max price] 
+        Range: [innerHeight, 0] - inverted for SVG coordinate system
+        Ticks: Every €1.00 interval
+        */
+
+        const g = svg
+          .append("g")
+          .attr("transform", `translate(${margin.left},${margin.top})`);
+
+        const x = d3
+          .scaleBand()
+          .domain(filtered.map((d) => d.title))
+          .range([0, innerWidth])
+          .padding(0.4);
+
+        const maxY = d3.max(filtered, (d) =>
+          Math.max(d.price_student, d.average_price_cheapest_item)
+        );
+
+        const y = d3.scaleLinear().domain([0, maxY || 0]).nice().range([innerHeight, 0]);
+
+        const xAxis = d3.axisBottom(x);
+        const tickStep = 1;
+        const yTickValues = d3.range(0, y.domain()[1] + tickStep / 2, tickStep);
+        const yAxis = d3.axisLeft(y).tickValues(yTickValues).tickFormat(d3.format("~f"));
+
+        function wrapTickText(textSelection, maxWidth) {
+          const maxLines = 2;
+
+          function trimWithEllipsis(tspan, value, width) {
+            let out = value;
+            tspan.text(out);
+            while (out.length > 0 && tspan.node().getComputedTextLength() > width) {
+              out = out.slice(0, -1).trimEnd();
+              tspan.text(`${out}...`);
+            }
+            if (out.length === 0) {
+              tspan.text("...");
+            }
+          }
+
+          textSelection.each(function () {
+            const text = d3.select(this);
+            const words = text.text().split(/\s+/).filter(Boolean);
+            const lineHeight = 1.1;
+            const yPos = text.attr("y");
+            const dy = parseFloat(text.attr("dy") || 0);
+
+            text.text(null);
+
+            let lineNumber = 0;
+            let lineWords = [];
+            let tspan = text
+              .append("tspan")
+              .attr("x", 0)
+              .attr("y", yPos)
+              .attr("dy", `${dy}em`);
+
+            for (let i = 0; i < words.length; i += 1) {
+              const word = words[i];
+              const candidate = [...lineWords, word].join(" ");
+              tspan.text(candidate);
+
+              if (tspan.node().getComputedTextLength() <= maxWidth) {
+                lineWords.push(word);
+                continue;
+              }
+
+              if (lineNumber < maxLines - 1) {
+                if (lineWords.length === 0) {
+                  trimWithEllipsis(tspan, word, maxWidth);
+                } else {
+                  tspan.text(lineWords.join(" "));
+                }
+
+                lineNumber += 1;
+                lineWords = [word];
+                tspan = text
+                  .append("tspan")
+                  .attr("x", 0)
+                  .attr("y", yPos)
+                  .attr("dy", `${dy + lineNumber * lineHeight}em`)
+                  .text(word);
+                continue;
+              }
+
+              const remaining = [...lineWords, ...words.slice(i)].join(" ");
+              trimWithEllipsis(tspan, remaining, maxWidth);
+              break;
+            }
+          });
+        }
+
+        g.append("g").attr("class", "axis").call(yAxis);
+
+        g.append("text")
+          .attr("class", "axis-title")
+          .attr("text-anchor", "middle")
+          .attr("font-style", "italic")
+          .attr("transform", `translate(${-52},${innerHeight / 2}) rotate(-90)`)
+          .text("Price in Euros");
+
+        const xAxisG = g
+          .append("g")
+          .attr("class", "axis")
+          .attr("transform", `translate(0,${innerHeight})`)
+          .call(xAxis);
+
+        xAxisG
+          .selectAll("text")
+          .style("text-anchor", "middle")
+          .attr("dx", "0")
+          .call(wrapTickText, x.bandwidth());
+
+        g.append("text")
+          .attr("class", "axis-title")
+          .attr("font-style", "italic")
+          .attr("text-anchor", "middle")
+          .attr("x", innerWidth / 2)
+          .attr("y", innerHeight + margin.bottom - 20)
+          .text("Aktion Meal Options");
+
+        const capHalfWidth = Math.max(4, Math.min(14, x.bandwidth() * 0.32));
+
+        const marks = g
+          .selectAll(".i-mark")
+          .data(filtered)
+          .join("g")
+          .attr("class", "i-mark")
+          .attr("transform", (d) => `translate(${x(d.title) + x.bandwidth() / 2},0)`);
+
+        marks
+          .selectAll(".stem")
+          .data((d) => [d])
+          .join("line")
+          .attr("class", "stem")
+          .attr("x1", 0)
+          .attr("x2", 0)
+          .attr("y1", (d) => y(d.price_student))
+          .attr("y2", (d) => y(d.average_price_cheapest_item));
+
+        marks
+          .selectAll(".cap-top")
+          .data((d) => [d])
+          .join("line")
+          .attr("class", "cap-top")
+          .attr("x1", -capHalfWidth)
+          .attr("x2", capHalfWidth)
+          .attr("y1", (d) => y(d.price_student))
+          .attr("y2", (d) => y(d.price_student));
+
+        marks
+          .selectAll(".cap-bottom")
+          .data((d) => [d])
+          .join("line")
+          .attr("class", "cap-bottom")
+          .attr("x1", -capHalfWidth)
+          .attr("x2", capHalfWidth)
+          .attr("y1", (d) => y(d.average_price_cheapest_item))
+          .attr("y2", (d) => y(d.average_price_cheapest_item));
+      }
+
+      async function loadData() {
+        try {
+          const rows = await d3.csv("./datasets/vis1.csv");
+          const data = prepareData(rows);
+          renderChart(data);
+          return data;
+        } catch (error) {
+          console.error("Failed to load ./datasets/vis1.csv", error);
+          return [];
+        }
+      }
+
+      loadData();
+
+    </script>
+  </body>
+</html>

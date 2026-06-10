@@ -1,0 +1,360 @@
+<!--
+In visualization 2, we have a scatter plot 
+that compares three unhealthy nutrients 
+(salt, saturated fat, sugar) across AKTION meals, 
+with a curve and shaded regions overlaid.
+
+-->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>vis2</title>
+    <script src="./d3.v7.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        font-family: "Times New Roman", Times, serif;
+        background: #ffffff;
+      }
+
+      svg {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        background: #ffffff;
+      }
+
+      .axis path,
+      .axis line {
+        stroke: #333333;
+        stroke-width: 1;
+      }
+
+      .axis text {
+        fill: #222222;
+        font-size: 11px;
+      }
+
+      .axis-title {
+        fill: #111111;
+        font-size: 12px;
+        font-style: italic;
+      }
+
+      .point {
+        fill-opacity: 0.9;
+        stroke: #1f1f1f;
+        stroke-width: 1.2;
+      }
+
+      .reference-line {
+        fill: none;
+        stroke: #4a4a4a;
+        stroke-width: 1.6;
+        stroke-dasharray: 4 4;
+      }
+
+      .region-upper {
+        fill: rgba(255, 0, 0, 0.2);
+      }
+
+      .region-lower {
+        fill: rgba(0, 255, 0, 0.2);
+      }
+
+      .legend-box {
+        fill: rgba(255, 255, 255, 0.96);
+        stroke: #222222;
+        stroke-width: 1;
+      }
+
+      .legend-title {
+        fill: #111111;
+        font-size: 12px;
+        font-style: italic;
+      }
+
+      .legend-item text {
+        fill: #222222;
+        font-size: 10px;
+      }
+
+      .legend-grid {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <svg id="vis2-chart"></svg>
+
+    <script>
+      function prepareData(rows) {
+        return rows
+          .map((d) => ({
+            title: d.title,
+            sfat: +d.sfat,
+            sugar: +d.sugar,
+            salt: +d.salt,
+          }))
+          .filter(
+            (d) =>
+              d.title &&
+              Number.isFinite(d.sfat) &&
+              Number.isFinite(d.sugar) &&
+              Number.isFinite(d.salt)
+          );
+      }
+
+      function renderScatter(data) {
+        const svg = d3.select("#vis2-chart");
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        svg.attr("viewBox", `0 0 ${width} ${height}`);
+        svg.selectAll("*").remove();
+
+        const margin = { top: 168, right: 20, bottom: 64, left: 62 };
+        const innerWidth = width - margin.left - margin.right;
+        const innerHeight = height - margin.top - margin.bottom;
+
+        const g = svg
+          .append("g")
+          .attr("transform", `translate(${margin.left},${margin.top})`);
+
+        const nutrients = ["salt", "sfat", "sugar"];
+        const nutrientCenters = { salt: 1, sfat: 3, sugar: 5 };
+        
+        //single x-axis mapping for three separate nutrients
+        const nutrientRanges = {
+          salt: [0, 2],
+          sfat: [2, 4],
+          sugar: [4, 6],
+        };
+
+        const flatValues = data.flatMap((d) => [d.sfat, d.sugar, d.salt]);
+        const yMin = d3.min(flatValues);
+        const yMax = d3.max(flatValues);
+
+        const x = d3.scaleLinear().domain([0, 6]).range([0, innerWidth]);
+        const y = d3.scaleLinear().domain([yMin, yMax]).nice().range([innerHeight, 0]);
+        const colorByNutrient = d3
+          .scaleOrdinal()
+          .domain(nutrients)
+          .range(["#2b6cb0", "#d53f8c", "#2f855a"]);
+
+        const yTickCount = Math.max(4, Math.floor(innerHeight / 60));
+        const xAxis = d3
+          .axisBottom(x)
+          .tickValues(nutrients.map((n) => nutrientCenters[n]))
+          .tickFormat((d) => nutrients.find((n) => nutrientCenters[n] === d));
+        const yAxis = d3.axisLeft(y).ticks(yTickCount);
+
+
+        //To prevent overlap of points with same x and y values, 
+        // we add a small jitter to the x-value based on a seeded random function
+        function seededUnitInterval(key) {
+          let hash = 2166136261;
+          for (let i = 0; i < key.length; i += 1) {
+            hash ^= key.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+          }
+          return (hash >>> 0) / 4294967295;
+        }
+
+        function jitteredXValue(d) {
+          const [start, end] = nutrientRanges[d.nutrient];
+          const interval = end - start;
+          const pad = 0.12;
+          const jitter = seededUnitInterval(`${d.title}|${d.nutrient}`);
+          const value = start + pad + jitter * (interval - 2 * pad);
+          return x(value);
+        }
+
+        g.append("g").attr("class", "axis").call(yAxis);
+
+        g.append("g")
+          .attr("class", "axis")
+          .attr("transform", `translate(0,${innerHeight})`)
+          .call(xAxis);
+
+        g.append("text")
+          .attr("class", "axis-title")
+          .attr("text-anchor", "middle")
+          .attr("transform", `translate(${-44},${innerHeight / 2}) rotate(-90)`)
+          .text("Amount in Grams");
+
+        g.append("text")
+          .attr("class", "axis-title")
+          .attr("text-anchor", "middle")
+          .attr("x", innerWidth / 2)
+          .attr("y", innerHeight + 44)
+          .text("Unhealthy Components ");
+
+        const curvedReferencePoints = [
+          { xCoord: x(0), value: 1.5 },
+          { xCoord: x(nutrientCenters.salt), value: 1.5 },
+          { xCoord: x(nutrientCenters.sfat), value: 5 },
+          { xCoord: x(nutrientCenters.sugar), value: 22.5 },
+          { xCoord: innerWidth, value: 22.5 },
+        ];
+
+        const upperArea = d3
+          .area()
+          .x((d) => d.xCoord)
+          .y0(0)
+          .y1((d) => y(d.value))
+          .curve(d3.curveMonotoneX);
+
+        const lowerArea = d3
+          .area()
+          .x((d) => d.xCoord)
+          .y0((d) => y(d.value))
+          .y1(innerHeight)
+          .curve(d3.curveMonotoneX);
+
+        g.append("path")
+          .datum(curvedReferencePoints)
+          .attr("class", "region-upper")
+          .attr("d", upperArea);
+
+        g.append("path")
+          .datum(curvedReferencePoints)
+          .attr("class", "region-lower")
+          .attr("d", lowerArea);
+
+        const curvedReferenceLine = d3
+          .line()
+          .x((d) => d.xCoord)
+          .y((d) => y(d.value))
+          .curve(d3.curveMonotoneX);
+
+        g.append("path")
+          .datum(curvedReferencePoints)
+          .attr("class", "reference-line")
+          .attr("d", curvedReferenceLine);
+
+        const uniqueTitles = Array.from(new Set(data.map((d) => d.title)));
+        const symbolTypes = d3.symbols;
+
+        //Shape-encoding by meal (unique symbol per title):
+        const symbolByTitle = new Map(
+          uniqueTitles.map((title, i) => [title, symbolTypes[i % symbolTypes.length]])
+        );
+
+        function truncateTitle(title) {
+          return title.length > 20 ? `${title.slice(0, 20)}...` : title;
+        }
+
+        const legendItemsToShow = uniqueTitles.slice(0, 8);
+        const legendCols = 2;
+        const legendRows = 4;
+        const legendCellWidth = 248;
+        const legendCellHeight = 26;
+        const legendPadding = 12;
+        const legendHeaderHeight = 24;
+        const legendWidth = legendPadding * 2 + legendCols * legendCellWidth;
+        const legendHeight = 135;
+        const legendX = (width - legendWidth) / 2;
+        const legendY = 12;
+
+        const legend = svg
+          .append("g")
+          .attr("transform", `translate(${legendX},${legendY})`);
+
+        legend
+          .append("rect")
+          .attr("class", "legend-box")
+          .attr("width", legendWidth)
+          .attr("height", legendHeight)
+          .attr("rx", 6)
+          .attr("ry", 6);
+
+        legend
+          .append("text")
+          .attr("class", "legend-title")
+          .attr("x", legendWidth / 2)
+          .attr("y", 18)
+          .attr("text-anchor", "middle")
+          .text("Index: shape by title");
+
+        const legendItems = legend
+          .selectAll(".legend-item")
+          .data(legendItemsToShow)
+          .join("g")
+          .attr("class", "legend-item")
+          .attr("transform", (d, i) => {
+            const col = i % legendCols;
+            const row = Math.floor(i / legendCols);
+            return `translate(${legendPadding + col * legendCellWidth}, ${legendPadding + legendHeaderHeight + row * legendCellHeight})`;
+          });
+
+        legendItems
+          .append("path")
+          .attr(
+            "d",
+            (d) =>
+              d3
+                .symbol()
+                .type(symbolByTitle.get(d))
+                .size(64)()
+          )
+          .attr("transform", "translate(8,7)")
+          .attr("fill", "#ffffff")
+          .attr("stroke", "#1f1f1f")
+          .attr("stroke-width", 1.1);
+
+        legendItems
+          .append("text")
+          .attr("x", 22)
+          .attr("y", 10)
+          .text((d) => truncateTitle(d));
+
+        if (uniqueTitles.length > legendItemsToShow.length) {
+          legend
+            .append("text")
+            .attr("class", "legend-title")
+            .attr("x", legendWidth - legendPadding)
+            .attr("y", legendHeight - 6)
+            .attr("text-anchor", "end")
+            .text(`+${uniqueTitles.length - legendItemsToShow.length} more`);
+        }
+
+        const points = data.flatMap((d) => [
+          { title: d.title, nutrient: "sfat", value: d.sfat },
+          { title: d.title, nutrient: "sugar", value: d.sugar },
+          { title: d.title, nutrient: "salt", value: d.salt },
+        ]);
+
+        g.selectAll(".point")
+          .data(points)
+          .join("path")
+          .attr("class", "point")
+          .attr(
+            "d",
+            d3
+              .symbol()
+              .type((d) => symbolByTitle.get(d.title))
+                .size(76)
+          )
+              .attr("fill", (d) => colorByNutrient(d.nutrient))
+              .attr("transform", (d) => `translate(${jitteredXValue(d)},${y(d.value)})`);
+      }
+
+      async function loadData() {
+        try {
+          const rows = await d3.csv("./datasets/vis2.csv");
+          const data = prepareData(rows);
+          renderScatter(data);
+          return data;
+        } catch (error) {
+          console.error("Failed to load ./datasets/vis2.csv", error);
+          return [];
+        }
+      }
+
+      loadData();
+    </script>
+  </body>
+</html>

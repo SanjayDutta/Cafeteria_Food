@@ -1,0 +1,108 @@
+:root {
+	font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+	font-size: 16px;
+	line-height: 24px;
+	font-weight: 400;
+
+	color-scheme: light dark;
+	color: rgba(15, 15, 15, 0.87);
+	background-color: #ede6e6;
+
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+nav {
+	font-size: 1.2em;
+	display: flex;
+	padding: 1em;
+	align-items: center;
+	background-color: #242424;
+	color: white;
+}
+
+nav > #logo {
+	height: 2em;
+	margin-right: 0.66em;
+}
+
+.divider {
+	flex-grow: 1;
+}
+
+@media (prefers-color-scheme: light) {
+	:root {
+		color: #213547;
+		background-color: #ffffff;
+	}
+	a:hover {
+		color: #747bff;
+	}
+	button {
+		background-color: #f9f9f9;
+	}
+}
+
+main {
+	position: relative;
+	width: 100vw;
+	height: calc(100vh - 6.5em); /* 6.5em is roughly the height of the navbar */
+}
+
+.work-area {
+	width: 100vw;
+	height: calc(100vh - 6.5em);
+}
+
+.split-table {
+	width: 100%;
+	height: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+}
+
+.split-row {
+	height: 50%;
+}
+
+.split-cell {
+	width: 50%;
+	vertical-align: top;
+	border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.left-pane,
+.right-pane {
+	padding: 1rem;
+}
+
+.left-pane iframe {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+#legend {
+	background-color: #fff5;
+	padding: 0.5em;
+	height: 4.5em;
+	border-radius: 0.5em;
+	backdrop-filter: blur(4px);
+	position: absolute;
+	bottom: 3em;
+	right: 1em;
+	width: 320px;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5em;
+}
