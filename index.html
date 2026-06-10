@@ -4,7 +4,7 @@
 		<meta charset="utf-8" />
 		<link rel="icon" href="public/favicon.png" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Assignment 01</title>
+		<title>Mensa Food Composition</title>
 		<!-- global style -->
 		<link rel="stylesheet" href="style.css">
 		<!-- d3: version given with the assignment -->
@@ -26,8 +26,8 @@
         </svg>
       </main>-->
       <div class="intro-area">
-        <h2 style="padding-left:20px; float:left;width:40%;font-family:Arial, sans-serif;">Are Special Promotion meals (Category: AKTION) good for your health?</h2>
-        <p style="float: right;width:55%; font-style: italic;" >The Mensa often runs ‘Special Promotion’ meals, or in other terms, meals categorized as AKTION. These are often cheap and seem to have a good cost-to-benefit ratio (i.e. you get more compared to the price you pay). But are these meals good for you? What are the health impacts of consuming these meals? Are they truly value for money?</p>
+        <h2 style="padding-left:20px; float:left;width:40%;font-family:Arial, sans-serif;">Are Special Promotion meals (Category: AKTION) good for your health?</h2> 
+        <p style="float: right;width:55%; font-style: italic;" >The Mensa often runs ‘Special Promotion’ meals, or in other terms, meals categorized as AKTION. These are often cheap and seem to have a good cost-to-benefit ratio (i.e. you get more compared to the price you pay). But are these meals good for you? What are the health impacts of consuming these meals? Are they truly value for money? <a target="_blank" href="https://drive.google.com/file/d/1lv9WO4BXsO3z9pSe7eSplYbjlzt7PZEw/view?usp=sharing" download>Download Dataset</a></p>
       </div>
       <div class="work-area">
         <table class="split-table">
@@ -125,7 +125,7 @@
 
 <script>
 
-	const assignment_id = "01"
+	const assignment_id = "VISUS - Discounted meals at the MENSA: Are they really worth it?" // type your assignment name here
 	const student_name = "Sanjay Dutta" // type your name here
 
 	function loadData() {
@@ -183,7 +183,7 @@
 	}
 
 	// nav bar: fill assignment number and student name 
-	document.getElementById("assignment_id").innerHTML = "<b>PCIV</b> Assignment: "+assignment_id
+	document.getElementById("assignment_id").innerHTML = "<b>PCIV</b> "+assignment_id
 	document.getElementById("name").innerText = student_name
 	
 	// load data and plot map
